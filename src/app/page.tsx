@@ -184,7 +184,176 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* نموذج إضافة مجموعة جديدة */}
         <section className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
           <h2 className="text-lg font-bold mb-4">إضافة رحلة / مجموعة جديدة</h2>
-          <form onSubmit={handleAddBooking} className="grid grid-cols-1 md:grid-
+          <form onSubmit={handleAddBooking} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">اسم الشركة *</label>
+              <input
+                type="text"
+                required
+                placeholder="مثال: شركة مياسين"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">اسم الفوج أو المشرف</label>
+              <input
+                type="text"
+                placeholder="مثال: فوج ديسمبر - أ/ أحمد"
+                value={groupName}
+                onChange={(e) => setGroupName(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">عدد المعتمرين *</label>
+              <input
+                type="number"
+                min={1}
+                required
+                value={pilgrimsCount}
+                onChange={(e) => setPilgrimsCount(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">موعد حجز الروضة *</label>
+              <input
+                type="datetime-local"
+                required
+                value={appointmentTime}
+                onChange={(e) => setAppointmentTime(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">ملف التأشيرات (PDF / Excel / صورة)</label>
+              <input
+                type="file"
+                onChange={(e) => setVisaFile(e.target.files?.[0] || null)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm file:ml-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-emerald-700"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">ملاحظات</label>
+              <input
+                type="text"
+                placeholder="أي تعليمات خاصة بالمجموعة"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div className="md:col-span-3 flex justify-end pt-2">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium px-6 py-2.5 rounded-xl transition"
+              >
+                {submitting ? 'جاري الحفظ...' : 'حفظ الرحلة وتفعيل التنبيهات'}
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 className="text-lg font-bold mb-4">جدول الحجوزات والتنبيهات</h2>
+
+          {loading ? (
+            <p className="text-slate-500 text-sm">جاري تحميل البيانات...</p>
+          ) : bookings.length === 0 ? (
+            <p className="text-slate-500 text-sm">لا توجد رحلات مسجلة حتى الآن.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-right border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-3 px-3">الشركة / الفوج</th>
+                    <th className="py-3 px-3">العدد</th>
+                    <th className="py-3 px-3">موعد الروضة</th>
+                    <th className="py-3 px-3">ملف التأشيرات</th>
+                    <th className="py-3 px-3">التنبيهات</th>
+                    <th className="py-3 px-3">الحالة</th>
+                    <th className="py-3 px-3">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {bookings.map((b) => (
+                    <tr key={b.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-3">
+                        <div className="font-bold text-slate-900">{b.company_name}</div>
+                        {b.group_name && (
+                          <div className="text-xs text-slate-500">{b.group_name}</div>
+                        )}
+                        {b.notes && (
+                          <div className="text-xs text-amber-700 mt-0.5">{b.notes}</div>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 font-medium">{b.pilgrims_count}</td>
+                      <td className="py-3 px-3">
+                        {new Date(b.appointment_time).toLocaleString('ar-SA', {
+                          timeZone: 'Asia/Riyadh',
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        })}
+                      </td>
+                      <td className="py-3 px-3">
+                        {b.visa_file_url ? (
+                          <a
+                            href={b.visa_file_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-emerald-600 hover:underline font-medium"
+                          >
+                            فتح الملف
+                          </a>
+                        ) : (
+                          <span className="text-slate-400">لا يوجد</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-3 text-xs space-y-1">
+                        <div>24 ساعة: {b.reminded_24h ? '✅ أُرسل' : '⏳ بانتظار'}</div>
+                        <div>3 ساعات: {b.reminded_3h ? '✅ أُرسل' : '⏳ بانتظار'}</div>
+                      </td>
+                      <td className="py-3 px-3">
+                        <select
+                          value={b.status}
+                          onChange={(e) =>
+                            handleStatusChange(b.id, e.target.value as Booking['status'])
+                          }
+                          className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
+                        >
+                          <option value="pending">بانتظار الحجز</option>
+                          <option value="booked">تم الحجز المبدئي</option>
+                          <option value="confirmed">مؤكد</option>
+                        </select>
+                      </td>
+                      <td className="py-3 px-3">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteBooking(b.id)}
+                          className="text-rose-600 hover:underline text-xs font-medium"
+                        >
+                          حذف
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
